@@ -129,22 +129,27 @@ function renderFilteredProducts(searchKeyword, materialKeyword, priceRange) {
         else if (priceRange === 'high') matchesPrice = price > 250;
 
         if (matchesSearch && matchesMaterial && matchesPrice) {
-            const cardTemplate = `
-                <div class="product-card">
-                    <div class="card-img-wrapper">
-                        <img src="${product.image}" alt="${product.name}" onerror="this.src='https://placehold.co/600x400?text=Premium+Slab'">
-                    </div>
-                    <h3>${product.name}</h3>
-                    <p class="seller-name">Seller : ${product.seller}</p>
-                    <h4>₹${product.price} / sq.ft</h4>
-                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
-                        <button class="open-inquiry-btn" onclick="openLeadBox('${product.seller.replace(/'/g, "\\'")}', '${product.name.replace(/'/g, "\\'")}')" style="cursor:pointer; width: 100%;">View Product / Enquire</button>
-                        <button onclick="sendWhatsAppInquiry('${product.name.replace(/'/g, "\\'")}', '${product.seller.replace(/'/g, "\\'")}', '${product.price}')" style="background: #25D366; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; font-family: 'Poppins', sans-serif; width: 100%;">
-                            <span style="font-size: 16px;">💬</span> WhatsApp Quote
-                        </button>
-                    </div>
-                </div>
-            `;
+            // Pehle strings ko safe banao taaki crash na ho (Safety Check)
+const safeSeller = (product.seller || "Unknown Seller").replace(/'/g, "\\'");
+const safeName = (product.name || "Premium Slab").replace(/'/g, "\\'");
+const safePrice = product.price || "0";
+
+const cardTemplate = `
+    <div class="product-card">
+        <div class="card-img-wrapper">
+            <img src="${product.image}" alt="${product.name}" onerror="this.src='https://placehold.co/600x400?text=Premium+Slab'">
+        </div>
+        <h3>${product.name || 'Premium Slab'}</h3>
+        <p class="seller-name">Seller : ${product.seller || 'Unknown'}</p>
+        <h4>₹${product.price || '0'} / sq.ft</h4>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px; width: 100%;">
+            <button class="open-inquiry-btn" onclick="openLeadBox('${safeSeller}', '${safeName}')" style="cursor:pointer; width: 100%;">View Product / Enquire</button>
+            <button onclick="sendWhatsAppInquiry('${safeName}', '${safeSeller}', '${safePrice}')" style="background: #25D366; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; font-family: 'Poppins', sans-serif; width: 100%;">
+                <span style="font-size: 16px;">💬</span> WhatsApp Quote
+            </button>
+        </div>
+    </div>
+`;
 
             if (product.category === 'latest') {
                 if(listingsContainer) listingsContainer.innerHTML += cardTemplate;
