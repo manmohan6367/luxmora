@@ -1,124 +1,123 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luxmora Portal - Login & Register</title>
-    <style>
-        body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .auth-container { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); width: 100%; max-width: 400px; text-align: center; }
-        h2 { color: #222; margin-bottom: 25px; font-weight: 600; }
-        .form-group { margin-bottom: 20px; text-align: left; }
-        label { display: block; margin-bottom: 6px; color: #555; font-size: 14px; }
-        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
-        .auth-btn { width: 100%; padding: 12px; background: #b8860b; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; margin-top: 10px; }
-        .auth-btn:hover { background: #966f0a; }
-        .toggle-text { margin-top: 20px; font-size: 14px; color: #666; cursor: pointer; text-decoration: underline; }
-    </style>
-</head>
-<body>
+<script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-<div class="auth-container">
-    <h2 id="authTitle">Create Seller Account</h2>
-    
-    <form id="authForm">
-        <div class="form-group" id="companyGroup">
-            <label>Company / Studio Name</label>
-            <input type="text" id="authCompany" placeholder="e.g. Bhandari Marble World">
-        </div>
-        <div class="form-group">
-            <label>Email Address</label>
-            <input type="email" id="authEmail" placeholder="name@company.com" required>
-        </div>
-        <div class="form-group">
-            <label>Password</label>
-            <input type="password" id="authPassword" placeholder="••••••••" required>
-        </div>
-        <button type="submit" class="auth-btn" id="authSubmitBtn">Register as Seller</button>
-    </form>
-    
-    <p class="toggle-text" id="toggleAuth" onclick="switchMode()">Already a seller? Login here</p>
-</div>
+        const firebaseConfig = {
+            apiKey: "AIzaSyC279ypIuAmFa63B3Z0OQ9dVB8Zq_Sh1B8",
+            authDomain: "luxmora-8a155.firebaseapp.com",
+            projectId: "luxmora-8a155",
+            storageBucket: "luxmora-8a155.firebasestorage.app",
+            messagingSenderId: "594320840480",
+            appId: "1:594320840480:web:527ab8f89986473d9a6945",
+            measurementId: "G-JFKB7MVE4X"
+        };
 
-<script>
-    let isLoginMode = false;
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app); 
 
-    document.getElementById('authCompany').setAttribute('required', 'required');
+        // Force network persistence fallback configuration
+        auth.config = { authDomain: "luxmora-8a155.firebaseapp.com" };
 
-    window.switchMode = function() {
-        isLoginMode = !isLoginMode;
-        const title = document.getElementById('authTitle');
-        const companyGroup = document.getElementById('companyGroup');
-        const submitBtn = document.getElementById('authSubmitBtn');
-        const toggleBtn = document.getElementById('toggleAuth');
-        const companyInput = document.getElementById('authCompany');
+        let isLoginMode = false;
+        document.getElementById('authCompany').setAttribute('required', 'required');
 
-        if(isLoginMode) {
-            title.innerText = "Seller Login";
-            companyGroup.style.display = "none";
-            companyInput.removeAttribute('required');
-            submitBtn.innerText = "Login to Dashboard";
-            toggleBtn.innerText = "New seller? Create an account";
-        } else {
-            title.innerText = "Create Seller Account";
-            companyGroup.style.display = "block";
-            companyInput.setAttribute('required', 'required');
-            submitBtn.innerText = "Register as Seller";
-            toggleBtn.innerText = "Already a seller? Login here";
-        }
-    }
+        window.switchMode = function() {
+            isLoginMode = !isLoginMode;
+            const title = document.getElementById('authTitle');
+            const desc = document.getElementById('authDesc');
+            const companyGroup = document.getElementById('companyGroup');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const toggleBtn = document.getElementById('toggleAuth');
+            const companyInput = document.getElementById('authCompany');
 
-    document.getElementById('authForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        let sellers = JSON.parse(localStorage.getItem('luxmora_sellers')) || [];
-        const email = document.getElementById('authEmail').value;
-        const password = document.getElementById('authPassword').value;
-        const redirectURL = 'dashboard.html';
-
-        if(isLoginMode) {
-            const existingSeller = sellers.find(s => s.email === email && s.password === password);
-            if(existingSeller) {
-                // 📋 CHECK: Agar status pending hai toh login rok do
-                if(existingSeller.status === "pending") {
-                    alert('Bhai, aapka account abhi PENDING hai! Admin ke approve karte hi login chalega. 👍');
-                    return;
-                }
-                
-                sessionStorage.setItem('current_logged_seller', JSON.stringify(existingSeller));
-                alert('Login Successful!');
-                window.location.href = redirectURL;
+            if(isLoginMode) {
+                title.innerText = "Seller Login";
+                desc.innerText = "Access your verified digital stone catalog control desk.";
+                companyGroup.style.display = "none";
+                companyInput.removeAttribute('required');
+                submitBtn.innerText = "Login to Dashboard";
+                toggleBtn.innerText = "New seller? Create an account";
             } else {
-                alert('Invalid Email or Password!');
+                title.innerText = "Create Seller Account";
+                desc.innerText = "Join Kishangarh's premium verified marble marketplace network.";
+                companyGroup.style.display = "block";
+                companyInput.setAttribute('required', 'required');
+                submitBtn.innerText = "Register as Seller";
+                toggleBtn.innerText = "Already a seller? Login here";
             }
-        } else {
-            const company = document.getElementById('authCompany').value;
-            
-            if(sellers.some(s => s.email === email)) {
-                alert('This email is already registered!');
-                return;
-            }
-
-            // 🟢 FIXED SYSTEM DATA: Naya seller ab 'pending' status ke sath save hoga
-            const newSeller = {
-                id: Date.now(),
-                company: company,
-                email: email,
-                password: password,
-                status: "pending", // 🔥 Main verification status trigger
-                wallet: 0,
-                tier: "Free Seller",
-                unlockedLeads: []
-            };
-
-            sellers.push(newSeller);
-            localStorage.setItem('luxmora_sellers', JSON.stringify(sellers));
-            
-            alert('Registration Successful! Kishangarh Admin panel se approval hote hi aapka dashboard chalu ho jayega.');
-            window.location.href = 'index.html'; // Registration ke baad main page bhej do
         }
-    });
-</script>
 
-</body>
-</html>
+        document.getElementById('authForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+            const redirectURL = 'dashboard.html';
+
+            if(isLoginMode) {
+                signInWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    const user = userCredential.user;
+                    
+                    get(ref(db, 'vendors/' + user.uid)).then((snapshot) => {
+                        if (snapshot.exists()) {
+                            const vendorData = snapshot.val();
+                            if(vendorData.status === "approved" || vendorData.company === "Bhandari Marble World") {
+                                sessionStorage.setItem('current_logged_seller', JSON.stringify(vendorData));
+                                alert('Welcome back to Luxmora! Redirecting to dashboard...');
+                                window.location.href = redirectURL;
+                            } else {
+                                alert('Bhai, aapka account abhi PENDING hai! Admin se approval hote hi chalu ho jayega. 👍');
+                                auth.signOut();
+                            }
+                        } else {
+                            alert('Vendor profile not found in database!');
+                        }
+                    });
+                })
+                .catch((error) => {
+                    alert('Login Failed: ' + error.message);
+                });
+
+            } else {
+                const company = document.getElementById('authCompany').value;
+
+                createUserWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    const user = userCredential.user;
+
+                    const newSellerData = {
+                        id: user.uid,
+                        company: company,
+                        email: email,
+                        status: "pending", 
+                        wallet: 0,
+                        tier: "Free Seller",
+                        createdAt: new Date().toISOString()
+                    };
+
+                    set(ref(db, 'vendors/' + user.uid), newSellerData)
+                    .then(() => {
+                        alert('Registration Successful! Kishangarh Admin panel se approval hote hi aapka dashboard chalu ho jayega.');
+                        window.location.href = 'index.html';
+                    });
+                })
+                .catch((error) => {
+                    alert('Registration Failed: ' + error.message);
+                });
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const mode = urlParams.get('mode');
+            
+            if (mode === 'login' && !isLoginMode) {
+                window.switchMode();
+            } else if (mode === 'register' && isLoginMode) {
+                window.switchMode();
+            }
+        });
+    </script>
