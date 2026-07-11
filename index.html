@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxmora Stone Hub - Premium B2B Marketplace</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Sidebar Filter Layout Design */
+        .marketplace-layout {
+            display: flex;
+            flex-wrap: wrap;
+            max-width: 1300px;
+            margin: 40px auto;
+            gap: 30px;
+            padding: 0 20px;
+        }
+        .filter-sidebar {
+            flex: 1 1 280px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        .main-listings-zone {
+            flex: 3 1 900px;
+        }
+        .filter-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        .filter-group h4 {
+            margin-bottom: 12px;
+            color: #222;
+            font-weight: 600;
+            border-bottom: 2px solid #b8860b;
+            padding-bottom: 5px;
+            display: inline-block;
+        }
+        .filter-option {
+            display: block;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #555;
+        }
+        .filter-option input {
+            margin-right: 10px;
+            accent-color: #b8860b;
+        }
+        .category-pill-btn {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">LUXMORA</div>
+        <div class="search-box">
+            <input type="text" id="searchBar" placeholder="Search stones...">
+            <button style="cursor: pointer;">🔍</button>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="#marketplace-section">Explore Stones</a></li>
+            <li><a href="admin.html" style="color: #e53e3e; font-weight: bold;">Admin Panel</a></li>
+            <li><a href="auth.html">Become a Seller</a></li>
+        </ul>
+        <div class="nav-buttons">
+            <a href="auth.html" class="login-btn">Login</a>
+            <a href="auth.html" class="register-btn">Seller Panel</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-left">
+            <span class="hero-tag">INDIA'S MOST TRUSTED B2B STONE MARKETPLACE</span>
+            <h1>India's Premier Marketplace For Marble & Natural Stones</h1>
+            <p>Connect directly with verified manufacturers, exporters, and wholesalers from Kishangarh cluster.</p>
+            <div class="hero-btns">
+                <a href="#marketplace-section" class="btn">Explore stones</a>
+                <a href="auth.html" class="btn-outline">Become a Seller</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="categories">
+        <h2>Explore Premium Stone Collections</h2>
+        <p>Browse natural stones directly from verified manufacturers.</p>
+        <div class="category-container">
+            <div class="category-card category-pill-btn" onclick="quickFilterCategory('Italian')"><h3>Italian Marble</h3></div>
+            <div class="category-card category-pill-btn" onclick="quickFilterCategory('Indian')"><h3>Indian Marble</h3></div>
+            <div class="category-card category-pill-btn" onclick="quickFilterCategory('Granite')"><h3>Granite</h3></div>
+            <div class="category-card category-pill-btn" onclick="quickFilterCategory('Quartz')"><h3>Quartz</h3></div>
+            <div class="category-card category-pill-btn" onclick="quickFilterCategory('Onyx')"><h3>Onyx</h3></div>
+        </div>
+    </section>
+
+    <section class="sellers">
+        <h2>Trusted Manufacturers & Exporters</h2>
+        <p>Discover trusted stone companies from Kishangarh serving customers worldwide.</p>
+        <div class="seller-container">
+            <div class="seller-card">
+                <div class="card-img-wrapper"><img src="images/italian.jpg" alt="RK Marble" onerror="this.src='https://placehold.co/400x300?text=RK+Marble'"></div>
+                <h3>RK Marble World</h3>
+                <span>✔ Verified Seller</span>
+                <p>Kishangarh, Rajasthan</p>
+                <a href="#marketplace-section" onclick="quickFilterSeller('RK Marble World')" class="seller-btn">Visit Store</a>
+            </div>
+            <div class="seller-card">
+                <div class="card-img-wrapper"><img src="images/indian-marble.jpg" alt="Bhandari Marble" onerror="this.src='https://placehold.co/400x300?text=Bhandari+Marble'"></div>
+                <h3>Bhandari Marble World</h3>
+                <span>✔ Verified Seller</span>
+                <p>Kishangarh, Rajasthan</p>
+                <a href="#marketplace-section" onclick="quickFilterSeller('Bhandari Marble World')" class="seller-btn">Visit Store</a>
+            </div>
+            <div class="seller-card">
+                <div class="card-img-wrapper"><img src="images/granite.jpg" alt="A One Marble" onerror="this.src='https://placehold.co/400x300?text=A+One+Marble'"></div>
+                <h3>A One Marble</h3>
+                <span>✔ Verified Seller</span>
+                <p>Kishangarh, Rajasthan</p>
+                <a href="#marketplace-section" onclick="quickFilterSeller('A One Marble')" class="seller-btn">Visit Store</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="marketplace-layout" id="marketplace-section">
+        
+        <aside class="filter-sidebar">
+            <h3 style="text-align: left; margin-bottom: 20px; color: #222;">Advanced Filters</h3>
+            
+            <div class="filter-group">
+                <h4>Stone Material</h4>
+                <label class="filter-option"><input type="radio" name="materialFilter" value="all" checked onclick="applyAdvancedFilters()"> All Materials</label>
+                <label class="filter-option"><input type="radio" name="materialFilter" value="Marble" onclick="applyAdvancedFilters()"> Marble</label>
+                <label class="filter-option"><input type="radio" name="materialFilter" value="Granite" onclick="applyAdvancedFilters()"> Granite</label>
+                <label class="filter-option"><input type="radio" name="materialFilter" value="Onyx" onclick="applyAdvancedFilters()"> Onyx</label>
+                <label class="filter-option"><input type="radio" name="materialFilter" value="Quartz" onclick="applyAdvancedFilters()"> Quartz</label>
+                <label class="filter-option"><input type="radio" name="materialFilter" value="Italian" onclick="applyAdvancedFilters()"> Italian Marble</label>
+                <label class="filter-option"><input type="radio" name="materialFilter" value="Indian" onclick="applyAdvancedFilters()"> Indian Marble</label>
+            </div>
+
+            <div class="filter-group">
+                <h4>Budget Range</h4>
+                <label class="filter-option"><input type="radio" name="priceFilter" value="all" checked onclick="applyAdvancedFilters()"> Any Price</label>
+                <label class="filter-option"><input type="radio" name="priceFilter" value="low" onclick="applyAdvancedFilters()"> Economy (Under ₹150)</label>
+                <label class="filter-option"><input type="radio" name="priceFilter" value="mid" onclick="applyAdvancedFilters()"> Premium (₹150 - ₹250)</label>
+                <label class="filter-option"><input type="radio" name="priceFilter" value="high" onclick="applyAdvancedFilters()"> Luxury (Above ₹250)</label>
+            </div>
+            
+            <div class="filter-group">
+                <h4>Sort By Price</h4>
+                <select id="priceSortDropdown" onchange="applyAdvancedFilters()" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc;">
+                    <option value="default">Default</option>
+                    <option value="low-high">Low to High</option>
+                    <option value="high-low">High to Low</option>
+                </select>
+            </div>
+        </aside>
+
+        <main class="main-listings-zone">
+            <h2 style="text-align: left; margin-bottom: 5px;">Live Wholesale Catalog</h2>
+            <p style="text-align: left; color:#666; margin-bottom: 20px;">Direct factory wholesale prices from Kishangarh cluster.</p>
+            
+            <h3 style="text-align: left; color: #b8860b; margin-bottom: 15px;">Latest Wholesale Slabs</h3>
+            <div class="listing-container" id="dynamic-listings"></div>
+
+            <h3 style="text-align: left; color: #b8860b; margin-top: 40px; margin-bottom: 15px;">Featured Collections</h3>
+            <div class="trending-stone-container" id="dynamic-featured"></div>
+        </main>
+
+    </div>
+
+    <div id="inquiryModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <h2 style="text-align: left; margin-bottom: 5px;">Requirement Box</h2>
+            <p style="text-align: left; color:#666; margin-bottom: 20px;">Send requirement details directly to the verified seller.</p>
+            <form id="inquiryForm">
+                <input type="hidden" id="targetSeller">
+                <input type="hidden" id="targetStone">
+                
+                <div style="margin-bottom: 15px;">
+                    <label style="display:block; margin-bottom:5px; font-weight:500;">Your Name</label>
+                    <input type="text" id="buyerName" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:6px;" required>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="display:block; margin-bottom:5px; font-weight:500;">WhatsApp / Phone Number</label>
+                    <input type="tel" id="buyerPhone" placeholder="e.g. 98XXXXXXXX" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:6px;" required>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="display:block; margin-bottom:5px; font-weight:500;">Required Quantity (in sq.ft)</label>
+                    <input type="number" id="buyerQty" placeholder="e.g. 2000" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:6px;" required>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display:block; margin-bottom:5px; font-weight:500;">Message Description</label>
+                    <textarea id="buyerMsg" placeholder="Ask about delivery, slab thickness or pattern variations..." style="width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; height:80px; font-family:inherit; resize:none;"></textarea>
+                </div>
+                <button type="submit" style="width:100%; padding:12px; background:#b8860b; color:white; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Transmit Requirement</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-logo">
+            <h2>LUXMORA</h2>
+            <p>India's Premium Stone Marketplace</p>
+        </div>
+        <p class="copyright">© 2026 Luxmora Stone Hub. All Rights Reserved.</p>
+    </footer>
+
+    <script type="module" src="js/script.js"></script>
+    
+    <script type="module">
+        import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        document.getElementById('inquiryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const buyerName = document.getElementById('buyerName').value;
+            const buyerPhone = document.getElementById('buyerPhone').value;
+            const buyerQty = document.getElementById('buyerQty').value;
+            const buyerMsg = document.getElementById('buyerMsg').value;
+            
+            let sellerCompany = document.getElementById('targetSeller').value;
+            let stoneName = document.getElementById('targetStone').value;
+
+            if(!sellerCompany) sellerCompany = "Bhandari Marble World";
+            if(!stoneName) stoneName = "Premium Stone Slab";
+
+            let leads = JSON.parse(localStorage.getItem('luxmora_leads')) || [];
+            
+            const newLead

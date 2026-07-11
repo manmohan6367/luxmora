@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxmora Portal - Login & Register</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .auth-container { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); width: 100%; max-width: 400px; text-align: center; }
+        h2 { color: #222; margin-bottom: 25px; font-weight: 600; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; margin-bottom: 6px; color: #555; font-size: 14px; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+        .auth-btn { width: 100%; padding: 12px; background: #b8860b; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; margin-top: 10px; }
+        .auth-btn:hover { background: #966f0a; }
+        .toggle-text { margin-top: 20px; font-size: 14px; color: #666; cursor: pointer; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="auth-container">
+    <h2 id="authTitle">Create Seller Account</h2>
+    
+    <form id="authForm">
+        <div class="form-group" id="companyGroup">
+            <label>Company / Studio Name</label>
+            <input type="text" id="authCompany" placeholder="e.g. Bhandari Marble World">
+        </div>
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="authEmail" placeholder="name@company.com" required>
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="authPassword" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="auth-btn" id="authSubmitBtn">Register as Seller</button>
+    </form>
+    
+    <p class="toggle-text" id="toggleAuth" onclick="switchMode()">Already a seller? Login here</p>
+</div>
+
+<script>
+    let isLoginMode = false;
+
+    document.getElementById('authCompany').setAttribute('required', 'required');
+
+    window.switchMode = function() {
+        isLoginMode = !isLoginMode;
+        const title = document.getElementById('authTitle');
+        const companyGroup = document.getElementById('companyGroup');
+        const submitBtn = document.getElementById('authSubmitBtn');
+        const toggleBtn = document.getElementById('toggleAuth');
+        const companyInput = document.getElementById('authCompany');
+
+        if(isLoginMode) {
+            title.innerText = "Seller Login";
+            companyGroup.style.display = "none";
+            companyInput.removeAttribute('required');
+            submitBtn.innerText = "Login to Dashboard";
+            toggleBtn.innerText = "New seller? Create an account";
+        } else {
+            title.innerText = "Create Seller Account";
+            companyGroup.style.display = "block";
+            companyInput.setAttribute('required', 'required');
+            submitBtn.innerText = "Register as Seller";
+            toggleBtn.innerText = "Already a seller? Login here";
+        }
+    }
+
+    document.getElementById('authForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        let sellers = JSON.parse(localStorage.getItem('luxmora_sellers')) || [];
+        const email = document.getElementById('authEmail').value;
+        const password = document.getElementById('authPassword').value;
+        const redirectURL = 'dashboard.html';
+
+        if(isLoginMode) {
+            const existingSeller = sellers.find(s => s.email === email && s.password === password);
+            if(existingSeller) {
+                // 📋 CHECK: Agar status pending hai toh login rok do
+                if(existingSeller.status === "pending") {
+                    alert('Bhai, aapka account abhi PENDING hai! Admin ke approve karte hi login chalega. 👍');
+                    return;
+                }
+                
+                sessionStorage.setItem('current_logged_seller', JSON.stringify(existingSeller));
+                alert('Login Successful!');
+                window.location.href = redirectURL;
+            } else {
+                alert('Invalid Email or Password!');
+            }
+        } else {
+            const company = document.getElementById('authCompany').value;
+            
+            if(sellers.some(s => s.email === email)) {
+                alert('This email is already registered!');
+                return;
+            }
+
+            // 🟢 FIXED SYSTEM DATA: Naya seller ab 'pending' status ke sath save hoga
+            const newSeller = {
+                id: Date.now(),
+                company: company,
+                email: email,
+                password: password,
+                status: "pending", // 🔥 Main verification status trigger
+                wallet: 0,
+                tier: "Free Seller",
+                unlockedLeads: []
+            };
+
+            sellers.push(newSeller);
+            localStorage.setItem('luxmora_sellers', JSON.stringify(sellers));
+            
+            alert('Registration Successful! Kishangarh Admin panel se approval hote hi aapka dashboard chalu ho jayega.');
+            window.location.href = 'index.html'; // Registration ke baad main page bhej do
+        }
+    });
+</script>
+
+</body>
+</html>

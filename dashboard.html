@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Seller Panel - Luxmora</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .dashboard-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .sidebar-panel {
+            flex: 1 1 300px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            height: fit-content;
+        }
+        .main-panel {
+            flex: 2 1 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        .stats-box {
+            background: #222;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .stats-box span { color: #b8860b; font-weight: bold; }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box;
+        }
+        .submit-btn {
+            width: 100%; padding: 12px; background: #b8860b; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;
+        }
+        .tier-btn {
+            background: #2d3748; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; margin-top: 5px;
+        }
+        .lead-card {
+            background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-between; align-items: center; border-left: 5px solid #b8860b;
+        }
+        .unlock-btn {
+            background: #2b6cb0; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">LUXMORA HUB PANEL</div>
+        <div>
+            <span id="welcomeSeller" style="font-weight: 500; margin-right: 15px;">Loading Studio...</span>
+            <a href="index.html" style="color: #b8860b; text-decoration: none; font-weight: bold;">← View Live Site</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-grid">
+        
+        <div class="sidebar-panel">
+            <div class="stats-box">
+                <h3 style="margin-bottom: 10px; color:#fff;">Account Balance</h3>
+                <h2 style="font-size: 32px; margin-bottom: 10px;">₹<span id="walletBal">0</span></h2>
+                <button class="tier-btn" style="background:#b8860b; width:100%;" onclick="addDummyMoney()">Recharge Wallet (+₹500)</button>
+            </div>
+
+            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #ddd;">
+                <button class="tier-btn" style="background:#2b6cb0; width:100%; margin-bottom: 5px;" onclick="exportLuxmoraData()">📥 Export Data (Backup)</button>
+                <input type="file" id="importFile" style="display:none;" onchange="importLuxmoraData(this)">
+                <button class="tier-btn" style="background:#4a5568; width:100%;" onclick="document.getElementById('importFile').click()">📤 Import Data (Restore)</button>
+            </div>
+            
+            <div style="border: 1px solid #eee; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                <h4>Current Tier: <span id="currentTier" style="color:#b8860b;">Free Seller</span></h4>
+                <p style="font-size: 12px; color:#666; margin: 5px 0 10px 0;">Leads cost ₹100 each for Free accounts.</p>
+                <button class="tier-btn" onclick="upgradeTier('Silver')">Go Silver (₹999/mo)</button>
+                <button class="tier-btn" style="background: #1a202c;" onclick="upgradeTier('Gold')">Go Gold VIP (₹2499/mo)</button>
+            </div>
+        </div>
+
+        <div class="main-panel">
+            
+            <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05);">
+                <h3 style="margin-bottom: 15px; color:#222;">B2B Buyer Leads (Inquiry Box)</h3>
+                
+                <div id="sellerLeadsContainer" style="display:flex; flex-direction:column; gap:15px;">
+                     <p style="color: #888;">Loading live leads...</p>
+                </div>
+            </div>
+
+            <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05);">
+                <h3 style="margin-bottom: 20px; color: #222;">Upload Premium Stone Catalog</h3>
+                <form id="productForm">
+                    <div class="form-group">
+                        <label>Stone / Slab Name</label>
+                        <input type="text" id="stoneName" placeholder="e.g., White Onyx Premium" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Company Display Name</label>
+                        <input type="text" id="sellerName" placeholder="Loading Studio Name..." readonly required>
+                    </div>
+                    <div class="form-group">
+                        <label>Price (per sq.ft in ₹)</label>
+                        <input type="number" id="stonePrice" placeholder="e.g., 340" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Image Link URL</label>
+                        <input type="url" id="stoneImage" placeholder="Paste image link here" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Market Placement</label>
+                        <select id="stoneCategory">
+                            <option value="latest">Recently Added (Latest Listing)</option>
+                            <option value="featured">Featured Product (Trending Collection)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="submit-btn">Publish to Marketplace</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <div style="max-width: 1200px; margin: 0 auto 40px auto; padding: 0 20px;">
+        <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05);">
+            <h3 style="margin-bottom: 20px; color: #222;">My Listed Stones</h3>
+            <div id="myStonesContainer" class="trending-stone-container" style="display: flex; flex-wrap: wrap; gap: 15px;">
+                </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/script.js"></script>
+</body>
+</html>
