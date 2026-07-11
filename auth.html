@@ -1,4 +1,63 @@
-<script type="module">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxmora Portal - Seller Gateway</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .auth-container {
+            max-width: 450px;
+            margin: 80px auto;
+            padding: 30px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+        }
+        .auth-container h2 { color: #b8860b; margin-bottom: 8px; font-weight: 600; }
+        .auth-container p { color: #666; font-size: 14px; margin-bottom: 25px; }
+        .form-group { text-align: left; margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: #333; }
+        .form-group input { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+        .auth-btn { width: 100%; background: #b8860b; color: #fff; padding: 12px; border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .auth-btn:hover { background: #966d09; }
+        .toggle-link { display: inline-block; margin-top: 20px; font-size: 13px; color: #b8860b; text-decoration: none; cursor: pointer; font-weight: 500; }
+        .toggle-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body style="background: #f7f9fc;">
+
+    <div class="auth-container">
+        <h2 id="authTitle">Create Seller Account</h2>
+        <p id="authDesc">Join Kishangarh's premium verified marble marketplace network.</p>
+
+        <form id="authForm">
+            <div class="form-group" id="companyGroup">
+                <label>Marble Studio / Company Name *</label>
+                <input type="text" id="authCompany" placeholder="e.g. RK Marble World">
+            </div>
+
+            <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" id="authEmail" required placeholder="name@company.com">
+            </div>
+
+            <div class="form-group">
+                <label>Password *</label>
+                <input type="password" id="authPassword" required placeholder="Create secure password (min 6 characters)">
+            </div>
+
+            <button type="submit" id="authSubmitBtn" class="auth-btn">Register as Seller</button>
+        </form>
+
+        <span id="toggleAuth" class="toggle-link">Already a seller? Login here</span>
+    </div>
+
+    <!-- Firebase SDK Imports -->
+    <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
         import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -17,13 +76,11 @@
         const db = getDatabase(app);
         const auth = getAuth(app); 
 
-        // Force network persistence fallback configuration
-        auth.config = { authDomain: "luxmora-8a155.firebaseapp.com" };
-
         let isLoginMode = false;
         document.getElementById('authCompany').setAttribute('required', 'required');
 
-        window.switchMode = function() {
+        // Toggle mechanism using click listeners instead of bare window functions
+        function handleSwitchMode() {
             isLoginMode = !isLoginMode;
             const title = document.getElementById('authTitle');
             const desc = document.getElementById('authDesc');
@@ -49,6 +106,10 @@
             }
         }
 
+        // Event listener hook for the toggle element
+        document.getElementById('toggleAuth').addEventListener('click', handleSwitchMode);
+
+        // Form Submit Management
         document.getElementById('authForm').addEventListener('submit', function(e) {
             e.preventDefault();
             
@@ -110,14 +171,12 @@
             }
         });
 
-        document.addEventListener('DOMContentLoaded', function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const mode = urlParams.get('mode');
-            
-            if (mode === 'login' && !isLoginMode) {
-                window.switchMode();
-            } else if (mode === 'register' && isLoginMode) {
-                window.switchMode();
-            }
-        });
+        // Safe DOM Sniffer for incoming URLs
+        const urlParams = new URLSearchParams(window.location.search);
+        const mode = urlParams.get('mode');
+        if (mode === 'login' && !isLoginMode) {
+            handleSwitchMode();
+        }
     </script>
+</body>
+</html>
