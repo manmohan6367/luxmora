@@ -63,22 +63,20 @@ const staticProducts = [
 
 window.products = [...staticProducts];
 
-// 🟢 FIXED: Firebase Array Anti-Duplication Loop Sync Engine
+// Firebase Array Anti-Duplication Loop Sync Engine
 onValue(ref(db, 'products'), (snapshot) => {
     const data = snapshot.val();
     if (data) {
         const fbProducts = Object.values(data);
-        // Reset base products first to avoid compound appending bugs
         window.products = [...staticProducts, ...fbProducts];
     } else {
         window.products = [...staticProducts];
     }
     
-    // Auto re-trigger dynamic marketplace renders
     if (typeof window.applyAdvancedFilters === 'function') {
         window.applyAdvancedFilters(); 
     }
-    if (typeof window.renderDashboard === 'function' && sessionStorage.getItem('current_logged_seller')) {
+    if (typeof window.renderMyListedStones === 'function' && sessionStorage.getItem('current_logged_seller')) {
         window.renderMyListedStones();
     }
 });
@@ -129,32 +127,34 @@ function renderFilteredProducts(searchKeyword, materialKeyword, priceRange) {
         else if (priceRange === 'high') matchesPrice = price > 250;
 
         if (matchesSearch && matchesMaterial && matchesPrice) {
-            // Pehle strings ko safe banao taaki crash na ho (Safety Check)
-const safeSeller = (product.seller || "Unknown Seller").replace(/'/g, "\\'");
-const safeName = (product.name || "Premium Slab").replace(/'/g, "\\'");
-const safePrice = product.price || "0";
+            const safeSeller = (product.seller || "Premium Seller").replace(/'/g, "\\'");
+            const safeName = (product.name || "Stone Slab").replace(/'/g, "\\'");
+            const safePrice = product.price || "0";
 
-const cardTemplate = `
-    <div class="product-card">
-        <div class="card-img-wrapper">
-            <img src="${product.image}" alt="${product.name}" onerror="this.src='https://placehold.co/600x400?text=Premium+Slab'">
-        </div>
-        <h3>${product.name || 'Premium Slab'}</h3>
-        <p class="seller-name">Seller : ${product.seller || 'Unknown'}</p>
-        <h4>₹${product.price || '0'} / sq.ft</h4>
-        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px; width: 100%;">
-            <button class="open-inquiry-btn" onclick="openLeadBox('${safeSeller}', '${safeName}')" style="cursor:pointer; width: 100%;">View Product / Enquire</button>
-            <button onclick="sendWhatsAppInquiry('${safeName}', '${safeSeller}', '${safePrice}')" style="background: #25D366; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; font-family: 'Poppins', sans-serif; width: 100%;">
-                <span style="font-size: 16px;">💬</span> WhatsApp Quote
-            </button>
-        </div>
-    </div>
-`;
+            // 🟢 CARD STRUCTURE WITH PACKED CLASSES & SEPARATE WRAPPERS
+            const cardTemplate = `
+                <div class="product-card">
+                    <div class="card-img-wrapper">
+                        <img src="${product.image}" alt="${product.name}" onerror="this.src='https://placehold.co/600x400?text=Premium+Slab'">
+                    </div>
+                    <div class="card-text-content">
+                        <h3>${product.name || 'Premium Slab'}</h3>
+                        <p class="seller-name">Seller : ${product.seller || 'Unknown'}</p>
+                        <h4>₹${product.price || '0'} / sq.ft</h4>
+                    </div>
+                    <div class="card-btn-container">
+                        <button class="open-inquiry-btn" onclick="openLeadBox('${safeSeller}', '${safeName}')">View Product / Enquire</button>
+                        <button class="whatsapp-btn" onclick="sendWhatsAppInquiry('${safeName}', '${safeSeller}', '${safePrice}')">
+                            <span>💬</span> WhatsApp Quote
+                        </button>
+                    </div>
+                </div>
+            `;
 
             if (product.category === 'latest') {
-                if(listingsContainer) listingsContainer.innerHTML += cardTemplate;
+                if (listingsContainer) listingsContainer.insertAdjacentHTML('beforeend', cardTemplate);
             } else {
-                if(featuredContainer) featuredContainer.innerHTML += cardTemplate;
+                if (featuredContainer) featuredContainer.insertAdjacentHTML('beforeend', cardTemplate);
             }
         }
     });
@@ -378,4 +378,44 @@ window.importLuxmoraData = function(input) {
     const reader = new FileReader();
     reader.onload = function() {
         try {
-            const importedData = JSON.parse
+            const importedData = JSON.parse(reader.result);
+            if(importedData.products) localStorage.setItem('luxmora_products', importedData.products);
+            if(importedData.leads) localStorage.setItem('luxmora_leads', importedData.leads);
+            if(importedData.sellers) localStorage.setItem('luxmora_sellers', importedData.sellers);
+            alert('Database Restored Successfully! Page will now reload.');
+            window.location.reload();
+        } catch(err) {
+            alert('Error importing file. Make sure it is a valid backup JSON!');
+        }
+    };
+    reader.readAsText(file);
+}
+
+// ================= WHATSAPP DIRECT MESSAGE REDIRECT LOGIC =================
+window.sendWhatsAppInquiry = function(stoneName, sellerName, stonePrice) {
+    let sellerNumbers = {
+        "RK Marble World": "919876543210", 
+        "Bhandari Marble World": "919876543211",
+        "A One Marble": "919876543212"
+    };
+
+    let targetNumber = sellerNumbers[sellerName] || "919876543210"; 
+
+    let greeting = "Ram Ram ji! 🙏\n\n";
+    let message = `${greeting}Main *Luxmora Stone Hub* portal se aaya hoon aur mujhe aapka stone pasand aaya hai:\n\n`;
+    message += `📦 *Variety:* ${stoneName}\n`;
+    message += `🏪 *Store:* ${sellerName}\n`;
+    message += `💰 *Wholesale Rate:* ₹${stonePrice} / sq.ft\n\n`;
+    message += `Kripya mujhe is stock ki fresh images aur delivery/loading ke baare mein jankari share karein!`;
+
+    let encodedMessage = encodeURIComponent(message);
+    let whatsAppLink = `https://wa.me/${targetNumber}?text=${encodedMessage}`;
+
+    window.open(whatsAppLink, '_blank');
+};
+
+// Kickstart rendering on Load
+document.addEventListener('DOMContentLoaded', function() {
+    window.applyAdvancedFilters();
+    window.renderDashboard();
+});
