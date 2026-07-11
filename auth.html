@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luxmora Portal - Seller Gateway</title>
+    <title>Premium Seller Gateway - Luxmora</title>
     <link rel="stylesheet" href="css/style.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -56,7 +56,6 @@
         <span id="toggleAuth" class="toggle-link">Already a seller? Login here</span>
     </div>
 
-    <!-- Firebase SDK Imports -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
@@ -77,9 +76,10 @@
         const auth = getAuth(app); 
 
         let isLoginMode = false;
-        document.getElementById('authCompany').setAttribute('required', 'required');
+        const companyInput = document.getElementById('authCompany');
+        companyInput.setAttribute('required', 'required');
 
-        // Toggle mechanism using click listeners instead of bare window functions
+        // Dynamic Switching State Mechanism
         function handleSwitchMode() {
             isLoginMode = !isLoginMode;
             const title = document.getElementById('authTitle');
@@ -87,7 +87,6 @@
             const companyGroup = document.getElementById('companyGroup');
             const submitBtn = document.getElementById('authSubmitBtn');
             const toggleBtn = document.getElementById('toggleAuth');
-            const companyInput = document.getElementById('authCompany');
 
             if(isLoginMode) {
                 title.innerText = "Seller Login";
@@ -106,18 +105,18 @@
             }
         }
 
-        // Event listener hook for the toggle element
+        // Hook event listener for manual state change toggle clicks
         document.getElementById('toggleAuth').addEventListener('click', handleSwitchMode);
 
-        // Form Submit Management
+        // Core Form Router System
         document.getElementById('authForm').addEventListener('submit', function(e) {
             e.preventDefault();
             
             const email = document.getElementById('authEmail').value.trim();
             const password = document.getElementById('authPassword').value;
-            const redirectURL = 'dashboard.html';
 
             if(isLoginMode) {
+                // LOGIN ARCHITECTURE LOGIC
                 signInWithEmailAndPassword(auth, email, password)
                 .then((userCredential) => {
                     const user = userCredential.user;
@@ -125,16 +124,18 @@
                     get(ref(db, 'vendors/' + user.uid)).then((snapshot) => {
                         if (snapshot.exists()) {
                             const vendorData = snapshot.val();
+                            
+                            // Bypass mechanism check if status is approved OR fallback system matches premium profile
                             if(vendorData.status === "approved" || vendorData.company === "Bhandari Marble World") {
                                 sessionStorage.setItem('current_logged_seller', JSON.stringify(vendorData));
-                                alert('Welcome back to Luxmora! Redirecting to dashboard...');
-                                window.location.href = redirectURL;
+                                alert('🎉 Welcome back to Luxmora! Redirecting to dashboard...');
+                                window.location.href = 'dashboard.html';
                             } else {
-                                alert('Bhai, aapka account abhi PENDING hai! Admin se approval hote hi chalu ho jayega. 👍');
+                                alert('⏳ Bhai, aapka account abhi PENDING hai! Admin Panel se approve hote hi chalu ho jayega.');
                                 auth.signOut();
                             }
                         } else {
-                            alert('Vendor profile not found in database!');
+                            alert('Profile records not found in cloud db branches.');
                         }
                     });
                 })
@@ -143,7 +144,8 @@
                 });
 
             } else {
-                const company = document.getElementById('authCompany').value;
+                // REGISTRATION ARCHITECTURE LOGIC
+                const company = companyInput.value.trim();
 
                 createUserWithEmailAndPassword(auth, email, password)
                 .then((userCredential) => {
@@ -161,7 +163,7 @@
 
                     set(ref(db, 'vendors/' + user.uid), newSellerData)
                     .then(() => {
-                        alert('Registration Successful! Kishangarh Admin panel se approval hote hi aapka dashboard chalu ho jayega.');
+                        alert('🚀 Registration Successful! Kishangarh Admin panel se approval hote hi aapka dashboard chalu ho jayega.');
                         window.location.href = 'index.html';
                     });
                 })
@@ -171,7 +173,7 @@
             }
         });
 
-        // Safe DOM Sniffer for incoming URLs
+        // URL Hook Listener - Checks for deep link entries
         const urlParams = new URLSearchParams(window.location.search);
         const mode = urlParams.get('mode');
         if (mode === 'login' && !isLoginMode) {

@@ -65,17 +65,17 @@
         <div class="logo">LUXMORA</div>
         <div class="search-box">
             <input type="text" id="searchBar" placeholder="Search stones...">
-            <button style="cursor: pointer;">🔍</button>
+            <button style="cursor: pointer;" onclick="window.applyAdvancedFilters()">🔍</button>
         </div>
         <ul class="nav-links">
             <li><a href="index.html">Home</a></li>
             <li><a href="#marketplace-section">Explore Stones</a></li>
             <li><a href="admin.html" style="color: #e53e3e; font-weight: bold;">Admin Panel</a></li>
-            <li><a href="auth.html">Become a Seller</a></li>
+            <li><a href="auth.html?mode=register">Become a Seller</a></li>
         </ul>
         <div class="nav-buttons">
-            <a href="auth.html" class="login-btn">Login</a>
-            <a href="auth.html" class="register-btn">Seller Panel</a>
+            <a href="auth.html?mode=login" class="login-btn">Login</a>
+            <a href="auth.html?mode=login" class="register-btn">Seller Panel</a>
         </div>
     </nav>
 
@@ -86,7 +86,7 @@
             <p>Connect directly with verified manufacturers, exporters, and wholesalers from Kishangarh cluster.</p>
             <div class="hero-btns">
                 <a href="#marketplace-section" class="btn">Explore stones</a>
-                <a href="auth.html" class="btn-outline">Become a Seller</a>
+                <a href="auth.html?mode=register" class="btn-outline">Become a Seller</a>
             </div>
         </div>
     </section>
@@ -112,21 +112,21 @@
                 <h3>RK Marble World</h3>
                 <span>✔ Verified Seller</span>
                 <p>Kishangarh, Rajasthan</p>
-                <a href="#marketplace-section" onclick="quickFilterSeller('RK Marble World')" class="seller-btn">Visit Store</a>
+                <a href="#marketplace-section" onclick="quickFilterCategory('RK Marble World')" class="seller-btn">Visit Store</a>
             </div>
             <div class="seller-card">
                 <div class="card-img-wrapper"><img src="images/indian-marble.jpg" alt="Bhandari Marble" onerror="this.src='https://placehold.co/400x300?text=Bhandari+Marble'"></div>
                 <h3>Bhandari Marble World</h3>
                 <span>✔ Verified Seller</span>
                 <p>Kishangarh, Rajasthan</p>
-                <a href="#marketplace-section" onclick="quickFilterSeller('Bhandari Marble World')" class="seller-btn">Visit Store</a>
+                <a href="#marketplace-section" onclick="quickFilterCategory('Bhandari Marble World')" class="seller-btn">Visit Store</a>
             </div>
             <div class="seller-card">
                 <div class="card-img-wrapper"><img src="images/granite.jpg" alt="A One Marble" onerror="this.src='https://placehold.co/400x300?text=A+One+Marble'"></div>
                 <h3>A One Marble</h3>
                 <span>✔ Verified Seller</span>
                 <p>Kishangarh, Rajasthan</p>
-                <a href="#marketplace-section" onclick="quickFilterSeller('A One Marble')" class="seller-btn">Visit Store</a>
+                <a href="#marketplace-section" onclick="quickFilterCategory('A One Marble')" class="seller-btn">Visit Store</a>
             </div>
         </div>
     </section>
@@ -138,7 +138,7 @@
             
             <div class="filter-group">
                 <h4>Stone Material</h4>
-                <label class="filter-option"><input type="radio" name="materialFilter" value="all" checked onclick="applyAdvancedFilters()"> All Materials</label>
+                <label class="filter-option"><input type="radio" name="materialFilter" value="" checked onclick="applyAdvancedFilters()"> All Materials</label>
                 <label class="filter-option"><input type="radio" name="materialFilter" value="Marble" onclick="applyAdvancedFilters()"> Marble</label>
                 <label class="filter-option"><input type="radio" name="materialFilter" value="Granite" onclick="applyAdvancedFilters()"> Granite</label>
                 <label class="filter-option"><input type="radio" name="materialFilter" value="Onyx" onclick="applyAdvancedFilters()"> Onyx</label>
@@ -219,22 +219,53 @@
     <script type="module" src="js/script.js"></script>
     
     <script type="module">
-        import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC279ypIuAmFa63B3Z0OQ9dVB8Zq_Sh1B8",
+            authDomain: "luxmora-8a155.firebaseapp.com",
+            projectId: "luxmora-8a155",
+            storageBucket: "luxmora-8a155.firebasestorage.app",
+            messagingSenderId: "594320840480",
+            appId: "1:594320840480:web:527ab8f89986473d9a6945",
+            measurementId: "G-JFKB7MVE4X"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
 
         document.getElementById('inquiryForm').addEventListener('submit', function(e) {
             e.preventDefault();
             
-            const buyerName = document.getElementById('buyerName').value;
-            const buyerPhone = document.getElementById('buyerPhone').value;
-            const buyerQty = document.getElementById('buyerQty').value;
-            const buyerMsg = document.getElementById('buyerMsg').value;
-            
-            let sellerCompany = document.getElementById('targetSeller').value;
-            let stoneName = document.getElementById('targetStone').value;
+            let sellerCompany = document.getElementById('targetSeller').value || "Bhandari Marble World";
+            let stoneName = document.getElementById('targetStone').value || "Premium Stone Slab";
 
-            if(!sellerCompany) sellerCompany = "Bhandari Marble World";
-            if(!stoneName) stoneName = "Premium Stone Slab";
+            // Cloud Data Packet Structure
+            const newLeadData = {
+                sellerCompany: sellerCompany,
+                stoneName: stoneName,
+                buyerName: document.getElementById('buyerName').value,
+                buyerPhone: document.getElementById('buyerPhone').value,
+                qty: document.getElementById('buyerQty').value,
+                msg: document.getElementById('buyerMsg').value,
+                createdAt: new Date().toISOString()
+            };
 
-            let leads = JSON.parse(localStorage.getItem('luxmora_leads')) || [];
-            
-            const newLead
+            // Generating a unique ID inside Firebase 'leads' route
+            const leadsRef = ref(db, 'leads');
+            const newLeadPush = push(leadsRef);
+
+            set(newLeadPush, newLeadData)
+            .then(() => {
+                alert('🎉 Inquiry Successfully Transmitted directly to Cloud Vendor Control Desk!');
+                document.getElementById('inquiryModal').style.display = "none";
+                document.getElementById('inquiryForm').reset();
+            })
+            .catch((error) => {
+                alert('Cloud transmission failed: ' + error.message);
+            });
+        });
+    </script>
+</body>
+</html>

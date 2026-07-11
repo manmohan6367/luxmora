@@ -1,4 +1,4 @@
-/* Reset & Base Styles */
+/* ================= RESET & BASE STYLES ================= */
 * {
     margin: 0;
     padding: 0;
@@ -7,7 +7,7 @@
 
 body {
     font-family: 'Poppins', Arial, Helvetica, sans-serif;
-    background: #f4f6f9; /* Fixed subtle background color for consistency */
+    background: #f4f6f9; 
     color: #222;
     overflow-x: hidden;
 }
@@ -18,7 +18,7 @@ section {
     box-sizing: border-box;
 }
 
-/* Navbar */
+/* ================= NAVBAR STYLING ================= */
 nav {
     display: flex;
     justify-content: space-between;
@@ -51,6 +51,11 @@ nav {
     border-radius: 6px;
     width: 100%;
     font-family: inherit;
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: #b8860b;
 }
 
 .search-box button {
@@ -60,6 +65,7 @@ nav {
     color: white;
     cursor: pointer;
     border-radius: 6px;
+    font-weight: 500;
 }
 
 nav ul {
@@ -74,6 +80,7 @@ nav ul li a {
     text-decoration: none;
     font-size: 15px;
     font-weight: 500;
+    transition: color 0.2s;
 }
 
 nav ul li a:hover {
@@ -92,6 +99,7 @@ nav ul li a:hover {
     border-radius: 6px;
     font-size: 14px;
     font-weight: 600;
+    transition: 0.2s;
 }
 
 .login-btn {
@@ -104,9 +112,13 @@ nav ul li a:hover {
     box-shadow: 0 4px 6px rgba(184, 134, 11, 0.2);
 }
 
-/* Hero Section */
+.register-btn:hover {
+    background: #966f0a;
+}
+
+/* ================= HERO SECTION ================= */
 .hero {
-    min-height: 75vh; /* FIXED: min-height prevents compression overflow */
+    min-height: 75vh; 
     background: linear-gradient(rgba(255,255,255,0.7), rgba(255,255,255,0.7));
     display: flex;
     align-items: center;
@@ -170,6 +182,7 @@ nav ul li a:hover {
     font-weight: 600;
     font-size: 15px;
     display: inline-block;
+    transition: 0.2s;
 }
 
 .hero .btn {
@@ -177,9 +190,18 @@ nav ul li a:hover {
     color: white;
 }
 
+.hero .btn:hover {
+    background: #966f0a;
+}
+
 .hero .btn-outline {
     border: 2px solid #b8860b;
     color: #b8860b;
+}
+
+.hero .btn-outline:hover {
+    background: #b8860b;
+    color: white;
 }
 
 .hero-stats {
@@ -202,7 +224,7 @@ nav ul li a:hover {
     letter-spacing: 0.5px;
 }
 
-/* Global Headings */
+/* ================= TYPOGRAPHY & GLOBAL HEADINGS ================= */
 h2 {
     font-size: 32px;
     color: #222;
@@ -218,7 +240,7 @@ section > p {
     font-size: 16px;
 }
 
-/* Categories Section */
+/* ================= CATEGORIES SECTION ================= */
 .categories {
     background: white;
 }
@@ -250,10 +272,12 @@ section > p {
     font-weight: 600;
 }
 
-/* ================= SYSTEM CARDS & IMAGES LAYOUT FIX ================= */
+/* ================= MARKETPLACE CARDS LAYOUT ENGINE ================= */
 .seller-container, 
 .listing-container, 
-.trending-stone-container {
+.trending-stone-container,
+#dynamic-listings,
+#dynamic-featured {
     display: flex;
     flex-wrap: wrap;
     gap: 30px;
@@ -261,6 +285,7 @@ section > p {
     align-items: stretch; 
     max-width: 1200px;
     margin: 0 auto;
+    padding: 15px 0;
 }
 
 .seller-card, 
@@ -280,6 +305,7 @@ section > p {
     transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
+/* 🟢 FIXED: Lagaya gaya Dot (.) pure classes ke aage */
 .seller-card:hover, 
 .listing-card:hover, 
 .product-card:hover {
@@ -287,7 +313,7 @@ section > p {
     box-shadow: 0 12px 25px rgba(0,0,0,0.08);
 }
 
-/* Naya Image Container Box */
+/* Image Wrapper Box Config */
 .card-img-wrapper {
     width: 100%;
     height: 180px; 
@@ -297,31 +323,35 @@ section > p {
     background: #f7fafc; 
 }
 
-/* Image Perfect Size & Fit */
-.card-img-wrapper img,
-.product-card img,
-.seller-card img,
-.listing-card img {
+/* Image Size & Aspect Constraints */
+.card-img-wrapper img {
     width: 100%;
     height: 100%;
     object-fit: cover; 
     object-position: center;
     border-radius: 8px;
+    transition: transform 0.3s ease;
 }
 
-/* Text styles inside cards */
+/* 🟢 FIXED: Idhar bhi dot miss nahi hai ab */
+.product-card:hover .card-img-wrapper img {
+    transform: scale(1.04);
+}
+
+/* Card Content Typography */
 .seller-card h3, .product-card h3 {
-    margin: 10px 0 5px 0;
+    margin: 5px 0;
     font-size: 16px;
     color: #2d3748;
     font-weight: 600;
     text-align: left;
+    line-height: 1.4;
 }
 
 .seller-card p, .product-card p.seller-name {
     color: #718096;
     font-size: 13px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     text-align: left;
 }
 
@@ -329,14 +359,73 @@ section > p {
     color: #b8860b;
     font-size: 16px;
     font-weight: 700;
-    margin: 5px 0 15px 0;
+    margin: 5px 0 12px 0;
     text-align: left;
 }
 
-/* Buttons inside cards */
-.seller-btn, .product-card button {
+/* ================= 🟢 FIXED: PREMIUM BUTTON SYSTEMS & HOVERS ================= */
+.product-card div[style*="display: flex"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    margin-top: 15px !important;
+    width: 100% !important;
+}
+
+/* 1. View Product / Enquire Button (Solid Gold Style) */
+.product-card .open-inquiry-btn {
+    width: 100% !important;
+    background: #b8860b !important;
+    color: white !important;
+    border: none !important;
+    padding: 12px !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    cursor: pointer !important;
+    text-align: center !important;
+    display: inline-block !important;
+    transition: background 0.2s ease, transform 0.1s ease !important;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05) !important;
+}
+
+.product-card .open-inquiry-btn:hover {
+    background: #966f0a !important;
+}
+
+/* 2. WhatsApp Quote Button (Solid WhatsApp Green Style) */
+.product-card button[onclick*="sendWhatsAppInquiry"] {
+    width: 100% !important;
+    background: #25D366 !important;
+    color: white !important;
+    border: none !important;
+    padding: 12px !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    transition: background 0.2s ease, transform 0.1s ease !important;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05) !important;
+}
+
+.product-card button[onclick*="sendWhatsAppInquiry"]:hover {
+    background: #20ba5a !important;
+}
+
+/* Tap press effect on buttons */
+.product-card .open-inquiry-btn:active,
+.product-card button[onclick*="sendWhatsAppInquiry"]:active {
+    transform: scale(0.98) !important;
+}
+
+/* Other General Seller Buttons */
+.seller-btn {
     width: 100%;
-    padding: 10px;
+    padding: 12px;
     background: #b8860b;
     color: white;
     border: none;
@@ -346,16 +435,16 @@ section > p {
     font-weight: 600;
     text-decoration: none;
     display: inline-block;
-    margin-top: auto;
     text-align: center;
     transition: background 0.2s;
+    margin-top: auto;
 }
 
-.seller-btn:hover, .product-card button:hover {
+.seller-btn:hover {
     background: #966f0a;
 }
 
-/* Footer */
+/* ================= FOOTER SYSTEM ================= */
 footer {
     background: #1a202c;
     color: white;
@@ -374,6 +463,7 @@ footer {
     display: flex;
     justify-content: center;
     gap: 20px;
+    flex-wrap: wrap;
 }
 
 .footer-links a {
@@ -446,12 +536,30 @@ footer {
         flex-wrap: wrap;
         justify-content: center;
         gap: 15px;
+        padding: 5px 0;
     }
     .search-box {
         width: 100%;
         max-width: 100%;
     }
+    .hero {
+        padding: 30px 4%;
+        text-align: center;
+    }
+    .hero-btns {
+        justify-content: center;
+    }
     .hero h1 {
         font-size: 32px;
+    }
+    .hero-stats {
+        justify-content: center;
+        gap: 25px;
+    }
+    .seller-card, 
+    .listing-card, 
+    .product-card {
+        width: 100%;
+        max-width: 340px;
     }
 }

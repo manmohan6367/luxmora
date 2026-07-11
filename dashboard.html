@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Premium Seller Panel - Luxmora</title>
     <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         .dashboard-grid {
             display: flex;
@@ -50,13 +51,14 @@
         .lead-card {
             background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
             display: flex; justify-content: space-between; align-items: center; border-left: 5px solid #b8860b;
+            text-align: left; width: 100%; box-sizing: border-box;
         }
         .unlock-btn {
             background: #2b6cb0; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: 500;
         }
     </style>
 </head>
-<body>
+<body style="background: #f7f9fc; font-family: 'Poppins', sans-serif;">
 
     <nav>
         <div class="logo">LUXMORA HUB PANEL</div>
@@ -72,20 +74,18 @@
             <div class="stats-box">
                 <h3 style="margin-bottom: 10px; color:#fff;">Account Balance</h3>
                 <h2 style="font-size: 32px; margin-bottom: 10px;">₹<span id="walletBal">0</span></h2>
-                <button class="tier-btn" style="background:#b8860b; width:100%;" onclick="addDummyMoney()">Recharge Wallet (+₹500)</button>
-            </div>
-
-            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #ddd;">
-                <button class="tier-btn" style="background:#2b6cb0; width:100%; margin-bottom: 5px;" onclick="exportLuxmoraData()">📥 Export Data (Backup)</button>
-                <input type="file" id="importFile" style="display:none;" onchange="importLuxmoraData(this)">
-                <button class="tier-btn" style="background:#4a5568; width:100%;" onclick="document.getElementById('importFile').click()">📤 Import Data (Restore)</button>
+                <button class="tier-btn" style="background:#2e7d32; width:100%;" id="rechargeBtn">Recharge Wallet (+₹500)</button>
             </div>
             
             <div style="border: 1px solid #eee; padding: 15px; border-radius: 8px; margin-top: 15px;">
                 <h4>Current Tier: <span id="currentTier" style="color:#b8860b;">Free Seller</span></h4>
                 <p style="font-size: 12px; color:#666; margin: 5px 0 10px 0;">Leads cost ₹100 each for Free accounts.</p>
-                <button class="tier-btn" onclick="upgradeTier('Silver')">Go Silver (₹999/mo)</button>
-                <button class="tier-btn" style="background: #1a202c;" onclick="upgradeTier('Gold')">Go Gold VIP (₹2499/mo)</button>
+                <button class="tier-btn" id="silverTierBtn">Go Silver (₹999/mo)</button>
+                <button class="tier-btn" style="background: #1a202c;" id="goldTierBtn">Go Gold VIP (₹2499/mo)</button>
+            </div>
+
+            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #ddd;">
+                <button class="tier-btn" style="background:#718096; width:100%;" id="logoutBtn">🚪 Logout Session</button>
             </div>
         </div>
 
@@ -93,9 +93,8 @@
             
             <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05);">
                 <h3 style="margin-bottom: 15px; color:#222;">B2B Buyer Leads (Inquiry Box)</h3>
-                
                 <div id="sellerLeadsContainer" style="display:flex; flex-direction:column; gap:15px;">
-                     <p style="color: #888;">Loading live leads...</p>
+                     <p style="color: #888;">Connecting to cloud channels...</p>
                 </div>
             </div>
 
@@ -135,11 +134,76 @@
     <div style="max-width: 1200px; margin: 0 auto 40px auto; padding: 0 20px;">
         <div style="background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05);">
             <h3 style="margin-bottom: 20px; color: #222;">My Listed Stones</h3>
-            <div id="myStonesContainer" class="trending-stone-container" style="display: flex; flex-wrap: wrap; gap: 15px;">
-                </div>
+            <div id="myStonesContainer" style="display: flex; flex-wrap: wrap; gap: 15px;">
+                <p style="color:#888;">No active listings uploaded by you yet.</p>
+            </div>
         </div>
     </div>
 
-    <script type="module" src="js/script.js"></script>
-</body>
-</html>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, update, push, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC279ypIuAmFa63B3Z0OQ9dVB8Zq_Sh1B8",
+            authDomain: "luxmora-8a155.firebaseapp.com",
+            projectId: "luxmora-8a155",
+            storageBucket: "luxmora-8a155.firebasestorage.app",
+            messagingSenderId: "594320840480",
+            appId: "1:594320840480:web:527ab8f89986473d9a6945",
+            measurementId: "G-JFKB7MVE4X"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Security Check: Local session handler
+        let cachedSeller = JSON.parse(sessionStorage.getItem('current_logged_seller'));
+        if(!cachedSeller || !cachedSeller.id) {
+            alert("Security Alert: Please login first!");
+            window.location.href = 'auth.html?mode=login';
+        }
+
+        const vendorId = cachedSeller.id;
+        let activeWallet = 0;
+        let activeTier = "Free Seller";
+
+        // Sync Vendor Profile States Real-time
+        onValue(ref(db, 'vendors/' + vendorId), (snapshot) => {
+            const data = snapshot.val();
+            if(data) {
+                document.getElementById('welcomeSeller').innerText = `🏢 ${data.company}`;
+                document.getElementById('sellerName').value = data.company;
+                
+                activeWallet = data.wallet || 0;
+                activeTier = data.tier || "Free Seller";
+                
+                document.getElementById('walletBal').innerText = activeWallet;
+                document.getElementById('currentTier').innerText = activeTier;
+            }
+        });
+
+        // Sync and Filter Global Leads targeting this specific seller
+        onValue(ref(db, 'leads'), (snapshot) => {
+            const leadsContainer = document.getElementById('sellerLeadsContainer');
+            leadsContainer.innerHTML = '';
+            const data = snapshot.val();
+            let matchedLeadsCount = 0;
+
+            if(data) {
+                Object.keys(data).forEach(leadId => {
+                    const lead = data[leadId];
+                    // Strict text casing validation
+                    if(lead.sellerCompany && lead.sellerCompany.trim().toLowerCase() === cachedSeller.company.trim().toLowerCase()) {
+                        matchedLeadsCount++;
+                        
+                        // Check logic if current lead is already unlocked by vendor
+                        let isUnlocked = false;
+                        if(lead.unlockedBy && lead.unlockedBy[vendorId]) {
+                            isUnlocked = true;
+                        }
+
+                        let leadHTML = `
+                            <div class="lead-card">
+                                <div>
+                                    <h4>🎯 Inquired for: <span style="color:#b8860b;">${lead.stoneName}</span></h4>

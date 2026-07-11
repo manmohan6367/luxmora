@@ -1,6 +1,6 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getDatabase, ref, set, push, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -17,8 +17,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-// Global Products Array
-window.products = [
+// Base Hardcoded Static Catalog
+const staticProducts = [
     {
         id: "p_1",
         name: "Premium Italian Statuario Marble",
@@ -61,19 +61,29 @@ window.products = [
     }
 ];
 
-// Firebase Realtime Database Sync
+window.products = [...staticProducts];
+
+// 🟢 FIXED: Firebase Array Anti-Duplication Loop Sync Engine
 onValue(ref(db, 'products'), (snapshot) => {
     const data = snapshot.val();
     if (data) {
         const fbProducts = Object.values(data);
-        window.products = [...window.products, ...fbProducts];
+        // Reset base products first to avoid compound appending bugs
+        window.products = [...staticProducts, ...fbProducts];
+    } else {
+        window.products = [...staticProducts];
     }
+    
+    // Auto re-trigger dynamic marketplace renders
     if (typeof window.applyAdvancedFilters === 'function') {
         window.applyAdvancedFilters(); 
     }
+    if (typeof window.renderDashboard === 'function' && sessionStorage.getItem('current_logged_seller')) {
+        window.renderMyListedStones();
+    }
 });
 
-// GLOBAL SESSION SYNC
+// GLOBAL SESSION ROUTER STATE
 let loggedSeller = JSON.parse(sessionStorage.getItem('current_logged_seller')) || null;
 
 // ================= SIDEBAR & SEARCH FILTER LOGIC =================
@@ -102,8 +112,8 @@ function renderFilteredProducts(searchKeyword, materialKeyword, priceRange) {
     const featuredContainer = document.getElementById('dynamic-featured');
     if (!listingsContainer && !featuredContainer) return;
 
-    listingsContainer.innerHTML = '';
-    featuredContainer.innerHTML = '';
+    if (listingsContainer) listingsContainer.innerHTML = '';
+    if (featuredContainer) featuredContainer.innerHTML = '';
 
     window.products.forEach(product => {
         const pName = product.name ? product.name.toLowerCase() : "";
@@ -113,13 +123,12 @@ function renderFilteredProducts(searchKeyword, materialKeyword, priceRange) {
         const matchesMaterial = materialKeyword === "" || materialKeyword === "all" || pName.includes(materialKeyword);
         
         let matchesPrice = true;
-        const price = parseInt(product.price);
+        const price = parseInt(product.price) || 0;
         if (priceRange === 'low') matchesPrice = price < 150;
         else if (priceRange === 'mid') matchesPrice = price >= 150 && price <= 250;
         else if (priceRange === 'high') matchesPrice = price > 250;
 
         if (matchesSearch && matchesMaterial && matchesPrice) {
-            // 🟢 FIXED TEMPLATE: Dono normal buttons ke sath ab ek dynamic WhatsApp button lag gaya hai
             const cardTemplate = `
                 <div class="product-card">
                     <div class="card-img-wrapper">
@@ -129,8 +138,8 @@ function renderFilteredProducts(searchKeyword, materialKeyword, priceRange) {
                     <p class="seller-name">Seller : ${product.seller}</p>
                     <h4>₹${product.price} / sq.ft</h4>
                     <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
-                        <button class="open-inquiry-btn" onclick="openLeadBox('${product.seller}', '${product.name}')" style="cursor:pointer; width: 100%;">View Product / Enquire</button>
-                        <button onclick="sendWhatsAppInquiry('${product.name}', '${product.seller}', '${product.price}')" style="background: #25D366; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; font-family: 'Poppins', sans-serif; width: 100%;">
+                        <button class="open-inquiry-btn" onclick="openLeadBox('${product.seller.replace(/'/g, "\\'")}', '${product.name.replace(/'/g, "\\'")}')" style="cursor:pointer; width: 100%;">View Product / Enquire</button>
+                        <button onclick="sendWhatsAppInquiry('${product.name.replace(/'/g, "\\'")}', '${product.seller.replace(/'/g, "\\'")}', '${product.price}')" style="background: #25D366; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; font-family: 'Poppins', sans-serif; width: 100%;">
                             <span style="font-size: 16px;">💬</span> WhatsApp Quote
                         </button>
                     </div>
@@ -138,9 +147,9 @@ function renderFilteredProducts(searchKeyword, materialKeyword, priceRange) {
             `;
 
             if (product.category === 'latest') {
-                listingsContainer.innerHTML += cardTemplate;
+                if(listingsContainer) listingsContainer.innerHTML += cardTemplate;
             } else {
-                featuredContainer.innerHTML += cardTemplate;
+                if(featuredContainer) featuredContainer.innerHTML += cardTemplate;
             }
         }
     });
@@ -187,7 +196,7 @@ window.renderDashboard = function() {
     if(document.getElementById('currentTier')) document.getElementById('currentTier').innerText = loggedSeller.tier;
 
     window.renderSellerLeads();
-    renderMyListedStones();
+    window.renderMyListedStones();
 }
 
 function updateDashboardSession() {
@@ -223,6 +232,7 @@ window.upgradeTier = function(tierType) {
         alert(`❌ Payment Failed: Wallet balance kam hai!\n\n${targetPlanName} ke liye ₹${cost} chahiye.\nKripya pehle 'Recharge Wallet' button par click karke funds add karein.`);
     }
 }
+
 // ================= CLEAN WHATSAPP LEADS ENGINE =================
 window.renderSellerLeads = function() {
     const container = document.getElementById('sellerLeadsContainer');
@@ -277,7 +287,7 @@ window.unlockLeadProcess = function(leadId) {
     }
 }
 
-function renderMyListedStones() {
+window.renderMyListedStones = function() {
     const container = document.getElementById('myStonesContainer');
     if (!container) return;
     container.innerHTML = '';
@@ -314,22 +324,22 @@ if (dashboardProductForm) {
             name: document.getElementById('stoneName').value,
             seller: loggedSeller.company,
             price: document.getElementById('stonePrice').value,
-            image: document.getElementById('stoneImage').value,
+            image: document.getElementById('stoneImage').value || "https://placehold.co/600x400?text=Premium+Slab",
             category: document.getElementById('stoneCategory').value,
             material: "Marble" 
         };
         
         try {
             const productRef = ref(db, 'products/' + stoneId);
-            set(productRef, newStone);
-            alert('🎉 Success: Catalog entry published to Firebase Marketplace!');
+            set(productRef, newStone).then(() => {
+                alert('🎉 Success: Catalog entry published to Firebase Marketplace!');
+                dashboardProductForm.reset();
+                if(document.getElementById('sellerName')) {
+                    document.getElementById('sellerName').value = loggedSeller.company;
+                }
+            });
         } catch(err) {
             console.error("Firebase upload error: ", err);
-        }
-
-        dashboardProductForm.reset();
-        if(document.getElementById('sellerName')) {
-            document.getElementById('sellerName').value = loggedSeller.company;
         }
     });
 }
@@ -363,46 +373,4 @@ window.importLuxmoraData = function(input) {
     const reader = new FileReader();
     reader.onload = function() {
         try {
-            const importedData = JSON.parse(reader.result);
-            if(importedData.products) localStorage.setItem('luxmora_products', importedData.products);
-            if(importedData.leads) localStorage.setItem('luxmora_leads', importedData.leads);
-            if(importedData.sellers) localStorage.setItem('luxmora_sellers', importedData.sellers);
-            alert('Database Restored Successfully! Page will now reload.');
-            window.location.reload();
-        } catch(err) {
-            alert('Error importing file. Make sure it is a valid backup JSON!');
-        }
-    };
-    reader.readAsText(file);
-}
-
-// 🟢 NEW FEATURE: WHATSAPP DIRECT MESSAGE REDIRECT LOGIC
-window.sendWhatsAppInquiry = function(stoneName, sellerName, stonePrice) {
-    // Kishangarh vendors ke routing mobile contact details
-    let sellerNumbers = {
-        "RK Marble World": "919876543210", // Yahan real numbers replace kar sakte ho bhai
-        "Bhandari Marble World": "919876543211",
-        "A One Marble": "919876543212"
-    };
-
-    let targetNumber = sellerNumbers[sellerName] || "919876543210"; 
-
-    // Custom text formatting
-    let greeting = "Ram Ram ji! 🙏\n\n";
-    let message = `${greeting}Main *Luxmora Stone Hub* portal se aaya hoon aur mujhe aapka stone pasand aaya hai:\n\n`;
-    message += `📦 *Variety:* ${stoneName}\n`;
-    message += `🏪 *Store:* ${sellerName}\n`;
-    message += `💰 *Wholesale Rate:* ₹${stonePrice} / sq.ft\n\n`;
-    message += `Kripya mujhe is stock ki fresh images aur delivery/loading ke baare mein jankari share karein!`;
-
-    let encodedMessage = encodeURIComponent(message);
-    let whatsAppLink = `https://wa.me/${targetNumber}?text=${encodedMessage}`;
-
-    window.open(whatsAppLink, '_blank');
-};
-
-// Kickstart rendering on Load
-document.addEventListener('DOMContentLoaded', function() {
-    window.applyAdvancedFilters();
-    window.renderDashboard();
-});
+            const importedData = JSON.parse

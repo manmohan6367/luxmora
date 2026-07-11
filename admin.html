@@ -3,203 +3,117 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Master Admin Control - Luxmora</title>
+    <title>Luxmora - Master Control Admin Panel</title>
     <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        .admin-container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
-        .admin-table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-top: 20px; }
-        .admin-table th, .admin-table td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
-        .admin-table th { background: #222; color: white; font-weight: 600; }
-        .admin-btn { padding: 6px 12px; background: #b8860b; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-right: 5px; font-size: 13px; }
-        .admin-btn.danger { background: #e53e3e; }
-        .input-mini { width: 70px; padding: 5px; border: 1px solid #ccc; border-radius: 4px; margin-right: 5px; }
+        body { font-family: 'Poppins', sans-serif; background: #f4f7f6; padding: 20px; }
+        .admin-box { max-width: 1000px; margin: 30px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        h2 { color: #b8860b; border-bottom: 2px solid #b8860b; padding-bottom: 10px; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+        th, td { padding: 12px 15px; border: 1px solid #ddd; text-align: left; font-size: 14px; }
+        th { background-color: #b8860b; color: white; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .approve-btn { background: #2e7d32; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .approve-btn:hover { background: #1b5e20; }
+        .no-data { text-align: center; color: #888; padding: 20px; font-style: italic; }
     </style>
 </head>
 <body>
 
-    <nav>
-        <div class="logo">LUXMORA MASTER ADMIN PANEL</div>
-        <a href="index.html" style="color: #b8860b; text-decoration: none; font-weight: bold;">← Back to Marketplace</a>
-    </nav>
-
-    <div class="admin-container">
-        <h2 style="color: #222;">Registered Stone Sellers Management</h2>
-        <p style="color: #666; margin-bottom: 20px;">Control seller wallets, approve subscription tiers, and monitor marketplace vendors.</p>
+    <div class="admin-box">
+        <h2>📋 Pending Vendor Approvals (Kishangarh Node)</h2>
         
-        <table class="admin-table">
+        <table>
             <thead>
                 <tr>
-                    <th>Firm / Company Name</th>
-                    <th>Registered Email</th>
-                    <th>Current Tier</th>
-                    <th>Wallet Balance</th>
-                    <th>Actions (Manage Funds & Plans)</th>
+                    <th>Company Name</th>
+                    <th>Email Address</th>
+                    <th>Status</th>
+                    <th>Action</th>
                 </tr>
             </thead>
-            <tbody id="adminSellersTable">
-                </tbody>
+            <tbody id="adminPendingTable">
+                <tr><td colspan="4" class="no-data">Connecting to secure authentication channels...</td></tr>
+            </tbody>
         </table>
     </div>
 
-    <script type="module" src="js/script.js"></script>
-    
-    <script>
-        // 🟢 FIXED PERMANENT INLINE RENDER ENGINE
-        function localRenderAdminPanel() {
-            const tableBody = document.getElementById('adminSellersTable');
-            if (!tableBody) return;
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-            // Global Sellers database backup logic
-            let currentSellers = JSON.parse(localStorage.getItem('luxmora_sellers')) || [
-                { id: 999, company: "Bhandari Marble World", email: "bhandari@luxmora.com", wallet: 1500, tier: "Silver Premium Plan", unlockedLeads: [] },
-                { id: 998, company: "RK Marble World", email: "rk@luxmora.com", wallet: 500, tier: "Free Seller", unlockedLeads: [] }
-            ];
+        const firebaseConfig = {
+            apiKey: "AIzaSyC279ypIuAmFa63B3Z0OQ9dVB8Zq_Sh1B8",
+            authDomain: "luxmora-8a155.firebaseapp.com",
+            projectId: "luxmora-8a155",
+            storageBucket: "luxmora-8a155.firebasestorage.app",
+            messagingSenderId: "594320840480",
+            appId: "1:594320840480:web:527ab8f89986473d9a6945",
+            measurementId: "G-JFKB7MVE4X"
+        };
 
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const tableBody = document.getElementById('adminPendingTable');
+
+        // Realtime Listener for tracking Vendor registrations
+        const vendorsRef = ref(db, 'vendors');
+        onValue(vendorsRef, (snapshot) => {
             tableBody.innerHTML = '';
+            const data = snapshot.val();
+            let hasPending = false;
 
-            if (currentSellers.length === 0) {
-                tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#999;">No suppliers registered yet.</td></tr>`;
-                return;
+            if (data) {
+                Object.keys(data).forEach(userId => {
+                    const vendor = data[userId];
+                    
+                    if (vendor.status === "pending") {
+                        hasPending = true;
+                        
+                        // Created row component with dynamic data attributes instead of raw string onclick triggers
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><strong>${vendor.company || 'Unknown Studio'}</strong></td>
+                            <td>${vendor.email}</td>
+                            <td style="color: #d32f2f; font-weight:bold;">⏳ Pending</td>
+                            <td>
+                                <button class="approve-btn" data-id="${userId}">Approve Access</button>
+                            </td>
+                        `;
+                        tableBody.appendChild(tr);
+                    }
+                });
             }
 
-            currentSellers.forEach((seller, index) => {
-                tableBody.innerHTML += `
-                    <tr>
-                        <td><strong>${seller.company}</strong></td>
-                        <td style="color:#666;">${seller.email}</td>
-                        <td><span style="color:#b8860b; font-weight:bold;">${seller.tier || 'Free Seller'}</span></td>
-                        <td><strong>₹${seller.wallet || 0}</strong></td>
-                        <td>
-                            <input type="number" id="amt-${index}" class="input-mini" placeholder="Amount">
-                            <button class="admin-btn" onclick="addFundsToSeller(${index})">+ Add</button>
-                            
-                            <button class="admin-btn" style="background:#2b6cb0;" onclick="changeSellerTier(${index}, 'Silver Premium Plan')">Set Silver</button>
-                            <button class="admin-btn" style="background:#1a202c;" onclick="changeSellerTier(${index}, 'Gold VIP Plan')">Set Gold VIP</button>
-                        </td>
-                    </tr>
-                `;
+            if (!hasPending) {
+                tableBody.innerHTML = `<tr><td colspan="4" class="no-data">Koi bhi pending vendor request nahi hai. Sab shanti hai! 😎</td></tr>`;
+            }
+        });
+
+        // Event Delegation Pattern to safely capture module clicks
+        tableBody.addEventListener('click', function(e) {
+            if(e.target && e.target.classList.contains('approve-btn')) {
+                const targetUid = e.target.getAttribute('data-id');
+                if(targetUid) {
+                    executeCloudApproval(targetUid);
+                }
+            }
+        });
+
+        // Core Status Update Routine
+        function executeCloudApproval(userId) {
+            const specificVendorRef = ref(db, 'vendors/' + userId);
+            
+            update(specificVendorRef, { status: "approved" })
+            .then(() => {
+                alert('🎉 Vendor status updated to APPROVED successfully! They can now access their Seller Dashboard.');
+            })
+            .catch((err) => {
+                alert('Cloud Update Rejected: ' + err.message);
             });
         }
-
-        // Action Function: Balance Add Logic
-        window.addFundsToSeller = function(index) {
-            let currentSellers = JSON.parse(localStorage.getItem('luxmora_sellers'));
-            const amtInput = document.getElementById(`amt-${index}`);
-            const value = parseInt(amtInput.value);
-
-            if (!value || value <= 0) {
-                alert('Please enter a valid amount!');
-                return;
-            }
-
-            currentSellers[index].wallet = (currentSellers[index].wallet || 0) + value;
-            localStorage.setItem('luxmora_sellers', JSON.stringify(currentSellers));
-            alert(`₹${value} successfully credited to ${currentSellers[index].company}`);
-            
-            // Sync dashboard session if active user is editing their own panel
-            syncActiveSession(currentSellers[index]);
-            localRenderAdminPanel();
-        }
-
-        // Action Function: Tier Upgrade Logic
-        window.changeSellerTier = function(index, tierName) {
-            let currentSellers = JSON.parse(localStorage.getItem('luxmora_sellers'));
-            currentSellers[index].tier = tierName;
-            
-            localStorage.setItem('luxmora_sellers', JSON.stringify(currentSellers));
-            alert('Plan updated to ' + tierName + ' for ' + currentSellers[index].company);
-            
-            // Sync session
-            syncActiveSession(currentSellers[index]);
-            localRenderAdminPanel();
-        }
-
-        // Helper function to sync current active logged-in user
-        function syncActiveSession(updatedSeller) {
-            let activeUser = JSON.parse(sessionStorage.getItem('current_logged_seller'));
-            if (activeUser && activeUser.id === updatedSeller.id) {
-                sessionStorage.setItem('current_logged_seller', JSON.stringify(updatedSeller));
-            }
-        }
-
-        // Trigger renderer on window loading state
-        document.addEventListener('DOMContentLoaded', function() {
-            localRenderAdminPanel();
-        });
     </script>
 </body>
 </html>
-<!-- 📋 ADMIN PENDING APPROVALS SECTION -->
-<div style="margin: 30px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); font-family: sans-serif;">
-    <h2 style="color: #2d3748; margin-bottom: 15px; border-bottom: 2px solid #b8860b; padding-bottom: 8px;">📋 Pending Vendor Approvals (Kishangarh Cluster)</h2>
-    <table style="width: 100%; border-collapse: collapse; text-align: left;">
-        <thead>
-            <tr style="background: #f7fafc; border-bottom: 2px solid #edf2f7;">
-                <th style="padding: 12px; color: #4a5568;">Company Name</th>
-                <th style="padding: 12px; color: #4a5568;">Email Address</th>
-                <th style="padding: 12px; color: #4a5568;">Actions</th>
-            </tr>
-        </thead>
-        <tbody id="pendingVendorsTable">
-            <!-- Data LocalStorage se load hoga -->
-        </tbody>
-    </table>
-</div>
-
-<script>
-    // 1. Pending Vendors ko LocalStorage se load karke Table mein dikhana
-    function loadPendingSellers() {
-        let sellers = JSON.parse(localStorage.getItem('luxmora_sellers')) || [];
-        const tbody = document.getElementById('pendingVendorsTable');
-        
-        tbody.innerHTML = ''; // Pehle table saaf karo
-        let pendingCount = 0;
-
-        sellers.forEach(seller => {
-            if(seller.status === "pending") {
-                pendingCount++;
-                tbody.innerHTML += `
-                    <tr style="border-bottom: 1px solid #edf2f7;">
-                        <td style="padding: 12px; font-weight: bold; color: #2d3748;">${seller.company}</td>
-                        <td style="padding: 12px; color: #4a5568;">${seller.email}</td>
-                        <td style="padding: 12px;">
-                            <button onclick="approveSeller(${seller.id})" style="background: #48bb78; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin-right: 5px; font-weight: bold;">Approve</button>
-                            <button onclick="rejectSeller(${seller.id})" style="background: #e53e3e; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">Reject</button>
-                        </td>
-                    </tr>
-                `;
-            }
-        });
-
-        if(pendingCount === 0) {
-            tbody.innerHTML = `<tr><td colspan="3" style="padding: 20px; text-align: center; color: #718096; font-style: italic;">Koi bhi pending vendor request nahi hai. Sab shanti hai! 😎</td></tr>`;
-        }
-    }
-
-    // 2. Seller ko Approve karne ka function
-    window.approveSeller = function(id) {
-        let sellers = JSON.parse(localStorage.getItem('luxmora_sellers')) || [];
-        let index = sellers.findIndex(s => s.id === id);
-        
-        if(index !== -1) {
-            sellers[index].status = "approved"; // Status badal diya
-            localStorage.setItem('luxmora_sellers', JSON.stringify(sellers));
-            alert("Sahi hai! Vendor successfully approve ho gaya.");
-            loadPendingSellers(); // Table refresh karo
-        }
-    }
-
-    // 3. Seller ko Reject karne ka function
-    window.rejectSeller = function(id) {
-        if(confirm("Kya aap sach mein is seller ko reject karke delete karna chahte hain?")) {
-            let sellers = JSON.parse(localStorage.getItem('luxmora_sellers')) || [];
-            sellers = sellers.filter(s => s.id !== id); // List se hatao
-            localStorage.setItem('luxmora_sellers', JSON.stringify(sellers));
-            alert("Vendor request ko reject aur remove kar diya gaya.");
-            loadPendingSellers(); // Table refresh karo
-        }
-    }
-
-    // Page khulte hi run karo
-    document.addEventListener('DOMContentLoaded', loadPendingSellers);
-</script>
